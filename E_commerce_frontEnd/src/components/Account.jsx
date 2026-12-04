@@ -157,6 +157,7 @@ function Account() {
         phone: profilePhone,
       });
       await refreshUser();
+      setProfileEdits({});
       setProfileMsg({ text: 'Profile updated successfully!', type: 'success' });
     } catch (err) {
       setProfileMsg({ text: err.message || 'Failed to update profile.', type: 'error' });

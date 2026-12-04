@@ -82,6 +82,19 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  const refreshUser = async () => {
+    if (!localStorage.getItem('auth_token')) return null;
+    try {
+      const res = await fetchMeApi();
+      const userData = res.user || res.data || res;
+      setUser(userData);
+      return userData;
+    } catch (err) {
+      console.error("Error refreshing user", err);
+      return null;
+    }
+  };
+
   const logout = async () => {
     try {
       await logoutApi();
@@ -111,6 +124,7 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      refreshUser,
       isAuthModalOpen,
       authModalMode,
       openAuthModal,
