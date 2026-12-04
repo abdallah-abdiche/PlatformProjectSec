@@ -16,8 +16,8 @@ A full-stack e-commerce web application built with **React + CSS** (`E_commerce_
 
 ### 1. Clone the repository
 ```bash
-git clone <your-repository-url>
-cd ProjectBoustia
+git clone https://github.com/md-mohe-med/Project_Boustia.git
+cd Project_Boustia
 ```
 
 ### 2. Configure & Run the Express Backend + MySQL (`http://localhost:8000`)
