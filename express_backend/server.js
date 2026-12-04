@@ -1,11 +1,12 @@
 const express = require('express');
 const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
+const { DB_CONFIG, initMysqlAndSeed, loadStoreFromMysql, syncStoreToMysql, getPool } = require('./db');
 
 const app = express();
 const PORT = Number(process.env.PORT || 8000);
-const STORE_JSON_PATH = path.resolve(__dirname, '..', 'E_commerce_frontEnd', 'public', 'data', 'store.json');
+
+let mysqlReady = false;
+let cachedDb = null;
 
 app.use(cors({
   origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
@@ -18,19 +19,19 @@ const tokens = new Map(); // token -> userId
 const carts = new Map();  // cartKey -> array of raw cart items
 
 function readStore() {
-  const raw = fs.readFileSync(STORE_JSON_PATH, 'utf8');
-  const data = JSON.parse(raw);
-  return {
-    categories: Array.isArray(data.categories) ? data.categories : [],
-    products: Array.isArray(data.products) ? data.products : [],
-    users: Array.isArray(data.users) ? data.users : [],
-    orders: Array.isArray(data.orders) ? data.orders : [],
-    support_tickets: Array.isArray(data.support_tickets) ? data.support_tickets : [],
-  };
+  if (!cachedDb) {
+    throw new Error('MySQL database is not initialized.');
+  }
+  return cachedDb;
 }
 
 function writeStore(db) {
-  fs.writeFileSync(STORE_JSON_PATH, JSON.stringify(db, null, 2), 'utf8');
+  cachedDb = db;
+  if (mysqlReady && getPool()) {
+    syncStoreToMysql(getPool(), db).catch((err) => {
+      console.error('MySQL sync error:', err.message);
+    });
+  }
 }
 
 function slugify(text) {
@@ -138,7 +139,16 @@ function hydrateCartItems(rawItems, db) {
 
 // ── Health ──────────────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', backend: 'express', source: 'store.json' });
+  res.json({
+    status: 'ok',
+    backend: 'express',
+    source: 'mysql',
+    mysql: {
+      connected: mysqlReady,
+      host: `${DB_CONFIG.host}:${DB_CONFIG.port}`,
+      database: DB_CONFIG.database,
+    },
+  });
 });
 
 // ── Auth ────────────────────────────────────────────────────────────
@@ -720,7 +730,21 @@ app.patch('/api/admin/support/:id', requireAdmin, (req, res) => {
   res.json({ data: ticket });
 });
 
-app.listen(PORT, () => {
-  console.log(`Express JSON-backed API running at http://localhost:${PORT}`);
-  console.log(`Reading/writing data from: ${STORE_JSON_PATH}`);
-});
+async function startServer() {
+  try {
+    const pool = await initMysqlAndSeed();
+    cachedDb = await loadStoreFromMysql(pool);
+    mysqlReady = true;
+    console.log(`MySQL connected at ${DB_CONFIG.host}:${DB_CONFIG.port} (db: ${DB_CONFIG.database})`);
+  } catch (err) {
+    console.error(`Failed to connect to MySQL (${err.message}).`);
+    console.error('Set DB_PASSWORD in express_backend/.env and restart.');
+    process.exit(1);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Express API running at http://localhost:${PORT} (source: mysql)`);
+  });
+}
+
+startServer();
