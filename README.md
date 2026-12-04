@@ -1,4 +1,4 @@
-# 7 STORE — Full-Stack E-Commerce Platform
+# 7 STORE Full-Stack E-Commerce Platform
 
 A full-stack e-commerce web application built with **React + CSS** (`E_commerce_frontEnd/`), **Node.js + Express** (`express_backend/`), and **MySQL** (`database/`).
 
