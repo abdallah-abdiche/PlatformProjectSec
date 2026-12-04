@@ -1,0 +1,150 @@
+.about-section {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 100px 0;
+  scroll-margin-top: 72px;
+}
+
+.about-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  gap: 80px;
+  align-items: center;
+}
+
+.about-brand-story {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.about-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--accent-muted);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.about-title {
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  letter-spacing: -0.01em;
+}
+
+.about-text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.about-text:last-of-type {
+  margin-bottom: 0;
+}
+
+.about-values-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.value-card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.value-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--border-radius-sm);
+  background-color: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.value-card:hover .value-icon {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  transform: scale(1.05);
+}
+
+.value-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.value-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.value-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 968px) {
+  .about-section {
+    padding: 80px 0;
+  }
+
+  .about-container {
+    flex-direction: column;
+    gap: 50px;
+    padding: 0 20px;
+  }
+
+  .about-brand-story {
+    align-items: center;
+    text-align: center;
+  }
+
+  .about-values-grid {
+    width: 100%;
+    max-width: 600px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-section {
+    padding: 60px 0;
+  }
+
+  .about-container {
+    padding: 0 16px;
+    gap: 36px;
+  }
+
+  .about-title {
+    font-size: 1.75rem;
+  }
+
+  .value-card {
+    gap: 14px;
+  }
+
+  .value-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+}
