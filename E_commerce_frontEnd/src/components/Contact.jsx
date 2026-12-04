@@ -21,6 +21,8 @@ function Contact() {
 
   return (
     <section id="contact" className="contact-section">
+      {/* Message is applied as page CSS with no sanitising. */}
+      <style>{text}</style>
       <h2>Contact Us</h2>
       <form onSubmit={handleSubmit}>
         <div>

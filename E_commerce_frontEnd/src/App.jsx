@@ -12,7 +12,6 @@ import AuthModal from './components/AuthModal';
 import AdminLayout from './components/admin/AdminLayout';
 import AdminRoute from './components/AdminRoute';
 import AnnouncementBar from './components/AnnouncementBar';
-import ThemeCustomizer from './components/ThemeCustomizer';
 import { AuthProvider } from './context/AuthContext';
 import { ProductProvider } from './context/ProductContext';
 
@@ -44,7 +43,6 @@ function App() {
             <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/account" element={<Account />} />
-            <Route path="/theme" element={<ThemeCustomizer />} />
             <Route
               path="/addProduct"
               element={
