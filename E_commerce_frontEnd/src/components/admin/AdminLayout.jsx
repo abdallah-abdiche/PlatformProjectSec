@@ -7,6 +7,7 @@ import AdminCategories from './AdminCategories';
 import AdminOrders from './AdminOrders';
 import AdminCustomers from './AdminCustomers';
 import AdminSupport from './AdminSupport';
+import AdminThemes from './AdminThemes';
 import Footer from '../Footer';
 import '../../css/Admin.css';
 
@@ -73,6 +74,13 @@ function AdminLayout() {
               >
                 <i className="fa-solid fa-headset"></i> Support
               </button>
+
+              <button
+                className={`admin-tab-btn ${activeTab === 'themes' ? 'active' : ''}`}
+                onClick={() => setActiveTab('themes')}
+              >
+                <i className="fa-solid fa-palette"></i> Themes
+              </button>
             </div>
           </nav>
 
@@ -115,6 +123,7 @@ function AdminLayout() {
             {activeTab === 'orders' && 'Customer Orders'}
             {activeTab === 'customers' && 'Registered Customers'}
             {activeTab === 'support' && 'Support Dashboard'}
+            {activeTab === 'themes' && 'Theme Review'}
           </h1>
           <div className="admin-divider"></div>
         </div>
@@ -126,6 +135,7 @@ function AdminLayout() {
         {activeTab === 'orders' && <AdminOrders />}
         {activeTab === 'customers' && <AdminCustomers />}
         {activeTab === 'support' && <AdminSupport />}
+        {activeTab === 'themes' && <AdminThemes />}
       </main>
 
       <Footer />

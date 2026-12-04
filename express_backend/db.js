@@ -28,7 +28,7 @@ const DB_CONFIG = {
 };
 
 const SCHEMA_PATH = path.resolve(__dirname, '..', 'database', 'schema.sql');
-const SEED_PATH = path.resolve(__dirname, '..', 'database', 'seed.sql');
+const SEED_PATH = path.resolve(__dirname, '..', 'database', 'fakedata.sql');
 
 let pool = null;
 
@@ -65,13 +65,13 @@ async function initMysqlAndSeed() {
     console.log('MySQL schema initialized from database/schema.sql');
   }
 
-  // 4. Seed from database/seed.sql if categories table is empty
+  // 4. Seed from database/fakedata.sql if categories table is empty
   const [catCountRows] = await pool.query('SELECT COUNT(*) AS cnt FROM categories');
   if (catCountRows[0].cnt === 0 && fs.existsSync(SEED_PATH)) {
     const seedSql = fs.readFileSync(SEED_PATH, 'utf8')
       .replace(/USE\s+\w+\s*;/i, '');
     await pool.query(seedSql);
-    console.log('MySQL seeded from database/seed.sql');
+    console.log('MySQL seeded from database/fakedata.sql');
   }
 
   return pool;

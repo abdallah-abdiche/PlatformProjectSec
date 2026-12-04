@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const serialize = require('node-serialize'); // intentionally vulnerable: used for theme bundle import
 const { DB_CONFIG, initMysqlAndSeed, loadStoreFromMysql, syncStoreToMysql, getPool } = require('./db');
 
 const app = express();
@@ -728,6 +729,78 @@ app.patch('/api/admin/support/:id', requireAdmin, (req, res) => {
   ticket.updated_at = new Date().toISOString();
   writeStore(req.db);
   res.json({ data: ticket });
+});
+
+// ── System info (recon: exposes dependency & frontend library versions) ──
+app.get('/api/system/info', (req, res) => {
+  const pkg = require('./package.json');
+  res.json({
+    service: pkg.name,
+    version: pkg.version,
+    node: process.version,
+    dependencies: pkg.dependencies,
+    frontend: { jquery: '3.3.1', bundle: '/vendor/jquery-3.3.1.min.js' },
+  });
+});
+
+// ── Theme Customizer (intentionally vulnerable) ─────────────────────
+// Themes are stored as raw CSS with no sanitising. Pending themes are
+// previewed inside the admin dashboard, where the admin's API token is
+// rendered in the DOM (CSS injection target).
+const themes = []; // in-memory: { id, user_id, author, name, css, status, created_at }
+
+function nextThemeId() {
+  return themes.reduce((m, t) => Math.max(m, Number(t.id) || 0), 0) + 1;
+}
+
+app.post('/api/themes', requireAuth, (req, res) => {
+  const { name, css } = req.body || {};
+  if (!css) return res.status(422).json({ message: 'CSS is required.' });
+  const theme = {
+    id: nextThemeId(),
+    user_id: req.user.id,
+    author: req.user.name,
+    name: String(name || 'Untitled theme').trim(),
+    css: String(css),
+    status: 'pending',
+    created_at: new Date().toISOString(),
+  };
+  themes.unshift(theme);
+  res.status(201).json({ data: theme });
+});
+
+app.get('/api/themes/mine', requireAuth, (req, res) => {
+  res.json({ data: themes.filter((t) => t.user_id === req.user.id) });
+});
+
+app.get('/api/admin/themes', requireAdmin, (req, res) => {
+  res.json({ data: themes });
+});
+
+// Theme bundles use the node-serialize format so exported themes can carry
+// helper functions. Unsafe: unserialize() evaluates _$$ND_FUNC$$_ entries.
+app.post('/api/admin/themes/import', requireAdmin, (req, res) => {
+  const { bundle } = req.body || {};
+  if (typeof bundle !== 'string' || !bundle.trim()) {
+    return res.status(422).json({ message: 'Theme bundle (string) is required.' });
+  }
+  let parsed;
+  try {
+    parsed = serialize.unserialize(bundle);
+  } catch (err) {
+    return res.status(422).json({ message: `Invalid bundle: ${err.message}` });
+  }
+  const theme = {
+    id: nextThemeId(),
+    user_id: req.user.id,
+    author: req.user.name,
+    name: String(parsed?.name || 'Imported theme'),
+    css: String(parsed?.css || ''),
+    status: 'pending',
+    created_at: new Date().toISOString(),
+  };
+  themes.unshift(theme);
+  res.status(201).json({ data: theme, parsed });
 });
 
 async function startServer() {

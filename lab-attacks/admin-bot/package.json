@@ -1,0 +1,13 @@
+{
+  "name": "lab-admin-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab-only simulated admin for the CSS-injection and prototype-pollution exercises",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
